@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="UTF-8">
+    <title>GTY</title>
+    
+
+  </head>
+    
+  <body>
+  <!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>صانع المواقع العربي 🇸🇦</title>
+<style>
+body{margin:0;font-family:Tahoma,sans-serif;background:#f4f4f4;color:#333;}
+header{background:#2e86de;color:white;padding:15px;text-align:center;font-size:24px;}
+main{padding:10px;}
+button{padding:12px 20px;font-size:18px;border:none;border-radius:8px;background:#2e86de;color:white;margin:5px;width:90%;}
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);justify-content:center;align-items:center;z-index:1000;}
+.modal-content{background:white;padding:20px;border-radius:10px;width:95%;max-width:450px;text-align:right;direction:rtl;overflow-y:auto;max-height:90vh;}
+textarea{width:100%;height:100px;margin-bottom:10px;font-size:16px;}
+#editorModal textarea{height:120px;}
+#preview{border:1px solid #ccc;margin-top:10px;height:200px;}
+a{color:#2e86de;text-decoration:none;}
+</style>
+</head>
+<body>
+
+<header>صانع المواقع العربي 🇸🇦</header>
+<main>
+<h3>مرحباً بك في صانع المواقع العربي!</h3>
+<p>قبل البدء، يرجى الاطلاع على:  
+<a href="#" onclick="openInfo('privacy')">سياسة الخصوصية</a> |  
+<a href="#" onclick="openInfo('terms')">الشروط والأحكام</a> |  
+<a href="#" onclick="openInfo('usage')">شروط الاستخدام</a></p>
+
+<button onclick="openModal('nameModal')">إنشاء مشروع جديد</button>
+
+<!-- نافذة إدخال اسم المشروع -->
+<div class="modal" id="nameModal">
+  <div class="modal-content">
+    <h3>ما اسم موقعك؟</h3>
+    <input type="text" id="siteName" placeholder="اكتب اسم الموقع هنا" style="width:100%;padding:10px;font-size:16px;">
+    <br><br>
+    <button onclick="openEditor()">حسناً ✅</button>
+    <button onclick="closeModal('nameModal')">إلغاء ❌</button>
+  </div>
+</div>
+
+<!-- نافذة سياسة الخصوصية والشروط -->
+<div class="modal" id="infoModal">
+  <div class="modal-content" id="infoContent">
+    <h3>المعلومات</h3>
+    <div id="infoText" style="text-align:justify;overflow-y:auto;max-height:60vh;"></div>
+    <br>
+    <button onclick="closeModal('infoModal')">حسناً ✅</button>
+  </div>
+</div>
+
+<!-- محرر المواقع في نافذة منبثقة -->
+<div class="modal" id="editorModal">
+  <div class="modal-content">
+    <h3 id="projectTitle"></h3>
+    <label>HTML</label>
+    <textarea id="htmlCode">&lt;h1&gt;مرحبا بالعالم&lt;/h1&gt;</textarea>
+    <label>CSS</label>
+    <textarea id="cssCode">body{background:#fff;color:#000;font-family:Tahoma,sans-serif;}</textarea>
+    <label>JavaScript</label>
+    <textarea id="jsCode">console.log("مرحبا!");</textarea>
+    <button onclick="saveProject()">حفظ المشروع 💾</button>
+    <button onclick="runPreview()">معاينة 👁️</button>
+    <button onclick="downloadZip()">تحميل ZIP 📦</button>
+    <button onclick="closeModal('editorModal')">رجوع 🔙</button>
+    <iframe id="preview"></iframe>
+  </div>
+</div>
+
+<!-- JSZip مكتبة توليد ZIP -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+
+<script>
+// بيانات سياسة الخصوصية والشروط
+const infoData={
+  privacy:`<h4>سياسة الخصوصية</h4>
+<p>جميع البيانات التي تدخلها تبقى محفوظة على جهازك فقط باستخدام Local Storage. الموقع لا يشارك أي بيانات مع خوادم خارجية.</p>`,
+  terms:`<h4>الشروط والأحكام</h4>
+<ul>
+<li>المحتوى الذي تنشئه مسؤوليتك بالكامل.</li>
+<li>لا تستخدم الموقع لأغراض غير قانونية.</li>
+<li>نحتفظ بحق تعديل أي محتوى إذا خالف الشروط.</li>
+</ul>`,
+  usage:`<h4>شروط الاستخدام</h4>
+<p>الموقع للتعليم والتجربة لإنشاء مواقع HTML/CSS/JS. المستخدم مسؤول عن حفظ نسخة احتياطية من مشروعه.</p>`
+};
+
+// التحكم بالنوافذ المنبثقة
+function openModal(id){document.getElementById(id).style.display='flex';}
+function closeModal(id){document.getElementById(id).style.display='none';}
+function openInfo(type){document.getElementById('infoText').innerHTML=infoData[type] || ''; openModal('infoModal');}
+
+// محرر المشاريع
+function openEditor(){
+  const name=document.getElementById('siteName').value.trim();
+  if(name===''){alert('رجاءً اكتب اسم موقعك'); return;}
+  document.getElementById('projectTitle').innerText='مشروعك: '+name;
+  closeModal('nameModal');
+  openModal('editorModal');
+  if(localStorage.getItem(name)){
+    const data=JSON.parse(localStorage.getItem(name));
+    document.getElementById('htmlCode').value=data.html;
+    document.getElementById('cssCode').value=data.css;
+    document.getElementById('jsCode').value=data.js;
+    runPreview();
+  }
+}
+
+// حفظ المشروع
+function saveProject(){
+  const name=document.getElementById('siteName').value.trim();
+  if(!name){alert('لا يوجد اسم المشروع'); return;}
+  const data={
+    html:document.getElementById('htmlCode').value,
+    css:document.getElementById('cssCode').value,
+    js:document.getElementById('jsCode').value
+  };
+  localStorage.setItem(name,JSON.stringify(data));
+  alert('تم حفظ المشروع محليًا ✅');
+}
+
+// معاينة المشروع
+function runPreview(){
+  const html=document.getElementById('htmlCode').value;
+  const css=document.getElementById('cssCode').value;
+  const js=document.getElementById('jsCode').value;
+  const iframe=document.getElementById('preview');
+  iframe.srcdoc=`<html dir="rtl"><head><style>${css}</style></head><body>${html}<script>${js}<\/script></body></html>`;
+}
+
+// تحميل المشروع كـ ZIP
+function downloadZip(){
+  const name=document.getElementById('siteName').value.trim() || 'project';
+  const zip=new JSZip();
+  zip.file('index.html', document.getElementById('htmlCode').value);
+  zip.file('style.css', document.getElementById('cssCode').value);
+  zip.file('script.js', document.getElementById('jsCode').value);
+  zip.generateAsync({type:"blob"}).then(function(content){
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(content);
+    a.download=name+'.zip';
+    a.click();
+  });
+}
+</script>
+
+</body>
+  </html>
+    
+  </body>
+  
+</html>
